@@ -1,0 +1,242 @@
+name: simple_current_mirror
+description: Simple 2-transistor NMOS current mirror (25 uA, Vov = 200 mV) in sky130A
+PDK: sky130A
+
+paths:
+  root: ..
+  schematic: schem
+  layout: mag
+  netlist: cace/netlist
+  runs: cace/runs
+  documentation: doc
+
+pins:
+  Iin:
+    description: Reference input current node
+    type: signal
+    direction: input
+  Vout:
+    description: Mirrored output current node
+    type: signal
+    direction: output
+  gnd_a:
+    description: Analog ground reference
+    type: ground
+    direction: inout
+
+default_conditions:
+  vout:
+    description: Output drain bias voltage
+    display: Vout
+    unit: V
+    typical: 0.9
+  iref:
+    description: Reference bias current
+    display: Iref
+    unit: uA
+    typical: 25.0
+  corner:
+    description: Process corner
+    display: Corner
+    typical: tt
+  temperature:
+    description: Ambient temperature
+    display: Temp
+    unit: °C
+    typical: 27
+  iterations:
+    description: Monte Carlo sample index
+    display: Iteration
+    typical: 1
+
+parameters:
+  # ------------------------------------------------------------------
+  # 0. Single Typical Corner Check (1 run: tt, 27°C, 1.8V)
+  # ------------------------------------------------------------------
+  typ_op_char:
+    display: Typical Operating Point Check
+    spec:
+      iout:
+        display: Output Current
+        unit: uA
+        minimum:
+          value: 23.5
+        typical:
+          value: 25.0
+        maximum:
+          value: 26.5
+      gain_err:
+        display: Current Mirror Error
+        unit: '%'
+        minimum:
+          value: -5.0
+        typical:
+          value: 0.0
+        maximum:
+          value: 5.0
+      zout:
+        display: Output Impedance
+        unit: kOhm
+        minimum:
+          value: 250.0
+        typical:
+          value: 390.0
+      zin:
+        display: Input Impedance
+        unit: kOhm
+        maximum:
+          value: 10.0
+    tool:
+      ngspice:
+        template: tb_op_dc.sch
+        format: ascii
+        suffix: .data
+        collate: iterations
+        variables: [null, iout, gain_err, zout, zin]
+  # ------------------------------------------------------------------
+  # 1. PVT Operating Point Characterization (Iout, Zout, Zin, Gain)
+  # ------------------------------------------------------------------
+  pvt_op_char:
+    display: PVT Operating Point Characterization
+    spec:
+      iout:
+        display: Output Current
+        description: Mirrored output current at nominal Vout
+        unit: uA
+        minimum:
+          value: 23.5
+        typical:
+          value: 25.0
+        maximum:
+          value: 26.5
+      gain_err:
+        display: Current Mirror Error
+        description: Percentage error between Iout and Iref
+        unit: '%'
+        minimum:
+          value: -5.0
+        typical:
+          value: 0.0
+        maximum:
+          value: 5.0
+      zout:
+        display: Output Impedance
+        description: Small-signal output resistance at nominal Vout
+        unit: kOhm
+        minimum:
+          value: 250.0
+        typical:
+          value: 390.0
+      zin:
+        display: Input Impedance
+        description: Small-signal diode-connected input resistance
+        unit: kOhm
+        maximum:
+          value: 10.0
+    tool:
+      ngspice:
+        template: tb_op_dc.sch
+        format: ascii
+        suffix: .data
+        variables: [null, iout, gain_err, zout, zin]
+    conditions:
+      corner:
+        enumerate: [tt, ss, ff]
+      temperature:
+        enumerate: [-40, 27, 125]
+      vout:
+        enumerate: [0.855, 0.9, 0.945]
+
+  # ------------------------------------------------------------------
+  # 2. Output Compliance Sweep & Overlaid Waveforms across PVT
+  # ------------------------------------------------------------------
+  pvt_dc_sweep:
+    display: Output Compliance Sweep (Iout and Zout vs Vout)
+    spec:
+      vout_min:
+        display: Minimum Compliance Voltage
+        description: Minimum Vout where Iout stays within 95% of nominal
+        unit: V
+        maximum:
+          value: 0.30
+    tool:
+      ngspice:
+        template: tb_dc_sweep.sch
+        format: ascii
+        suffix: .data
+        variables: [null, vout_swp, iout_swp, zout_swp]
+    plot:
+      iout_vs_vout:
+        type: xyplot
+        xaxis: vout_swp
+        yaxis: iout_swp
+        xlabel: Vout (V)
+        ylabel: Iout (uA)
+        title: Iout vs Vout across PVT Corners
+      zout_vs_vout:
+        type: xyplot
+        xaxis: vout_swp
+        yaxis: zout_swp
+        xlabel: Vout (V)
+        ylabel: Zout (kOhm)
+        title: Output Impedance vs Vout across PVT Corners
+    conditions:
+      corner:
+        enumerate: [tt, ss, ff]
+      temperature:
+        enumerate: [-40, 27, 125]
+          #     vout:
+          #       enumerate: [0.855, 0.9, 0.945]
+
+  # ------------------------------------------------------------------
+  # 3. Monte Carlo Mismatch Analysis (100 runs at tt_mm)
+  # ------------------------------------------------------------------
+  mc_mismatch:
+    display: Monte Carlo Current Mismatch (N=100)
+    spec:
+      iout:
+        display: Output Current (MC)
+        description: Mirrored output current under mismatch variation
+        unit: uA
+        minimum:
+          value: 23.0
+        typical:
+          value: 25.0
+        maximum:
+          value: 27.0
+      gain_err:
+        display: Mismatch Error (MC)
+        description: Percentage mismatch error relative to Iref
+        unit: '%'
+        minimum:
+          value: -6.0
+        maximum:
+          value: 6.0
+    tool:
+      ngspice:
+        template: tb_mc.sch
+        format: ascii
+        suffix: .data
+        collate: iterations
+        variables: [null, iout, gain_err, zout, zin]
+    plot:
+      iout_mc_hist:
+        type: histogram
+        xaxis: iout
+        xlabel: Output Current (uA)
+        ylabel: Sample Count
+        title: Monte Carlo Output Current Distribution (tt_mm, N=100)
+    conditions:
+      corner:
+        enumerate: [tt_mm]
+      temperature:
+        enumerate: [27]
+      vout:
+        enumerate: [0.9]
+      iterations:
+        description: Monte Carlo sample index
+        minimum: 1
+        maximum: 100
+        step: linear
+        stepsize: 1
+

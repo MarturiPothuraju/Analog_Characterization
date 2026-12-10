@@ -1,0 +1,16 @@
+* Place this .save file with a .include line in your testbench
+
+.save @m.xm1.msky130_fd_pr__nfet_01v8_lvt[gm]
+.save @m.xm1.msky130_fd_pr__nfet_01v8_lvt[gds]
+.save @m.xm1.msky130_fd_pr__nfet_01v8_lvt[vth]
+.save @m.xm1.msky130_fd_pr__nfet_01v8_lvt[vdsat]
+.save @m.xm1.msky130_fd_pr__nfet_01v8_lvt[cgg]
+.save @m.xm1.msky130_fd_pr__nfet_01v8_lvt[cgso]
+.save @m.xm1.msky130_fd_pr__nfet_01v8_lvt[cgdo]
+.save @m.xm3.msky130_fd_pr__nfet_01v8_lvt[gm]
+.save @m.xm3.msky130_fd_pr__nfet_01v8_lvt[gds]
+.save @m.xm3.msky130_fd_pr__nfet_01v8_lvt[vth]
+.save @m.xm3.msky130_fd_pr__nfet_01v8_lvt[vdsat]
+.save @m.xm3.msky130_fd_pr__nfet_01v8_lvt[cgg]
+.save @m.xm3.msky130_fd_pr__nfet_01v8_lvt[cgso]
+.save @m.xm3.msky130_fd_pr__nfet_01v8_lvt[cgdo]

@@ -1,0 +1,8 @@
+** sch_path: /foss/designs/experiments/current_mirror/simple_current/schem/simple_current_mirror.sch
+.subckt simple_current_mirror Iin Vout gnd_a
+*.PININFO Iin:B Vout:B gnd_a:B
+XM1 Iin Iin gnd_a gnd_a sky130_fd_pr__nfet_01v8_lvt L=1 W=0.47 nf=1 ad=0.1363 as=0.1363 pd=1.52 ps=1.52 nrd=0.617021276595745
++ nrs=0.617021276595745 sa=0 sb=0 sd=0 mult=10 m=10
+XM3 Vout Iin gnd_a gnd_a sky130_fd_pr__nfet_01v8_lvt L=1 W=0.47 nf=1 ad=0.1363 as=0.1363 pd=1.52 ps=1.52 nrd=0.617021276595745
++ nrs=0.617021276595745 sa=0 sb=0 sd=0 mult=10 m=10
+.ends

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Monte Carlo Report — Simple Current Mirror (N=20)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  body {
+    font-family: "Segoe UI", Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 24px auto; max-width: 1180px; color: #242424; background: #f3f2f1; padding: 0 16px;
+  }
+  .card {
+    background: #ffffff; border: 1px solid #d2d0ce; border-radius: 6px;
+    padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 1.6px 3.6px rgba(0,0,0,0.06);
+  }
+  h1 { margin: 0 0 6px 0; font-size: 21px; font-weight: 600; color: #1b1a19; }
+  .sub { color: #605e5c; font-size: 13.5px; margin-bottom: 18px; }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 4px; color: #fff;
+    font-weight: 600; font-size: 12px; background: #107c41; margin-left: 8px;
+  }
+  .charts-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+  .chart-box {
+    border: 1px solid #e1dfdd; border-radius: 4px; padding: 14px; background: #ffffff;
+    height: 360px; position: relative;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 12px; border: 1px solid #e1dfdd; }
+  th { background: #f3f2f1; font-weight: 600; color: #323130; }
+  tr:nth-child(even) td { background: #faf9f8; }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: #faf9f8; border: 1px solid #e1dfdd; border-left: 4px solid #0f6cbd;
+    border-radius: 4px; padding: 10px 12px;
+  }
+  .kpi-label { font-size: 12px; color: #605e5c; }
+  .kpi-val { font-size: 18px; font-weight: 600; color: #242424; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Simple 2T NMOS Current Mirror — Monte Carlo Mismatch Report <span class="badge">PASS</span></h1>
+    <div class="sub">
+      PDK: <b>SkyWater 130nm (sky130A)</b> &bull; Corner: <b>tt_mm</b> &bull; Temp: <b>27 &deg;C</b> &bull;
+      Vout: <b>0.9 V</b> &bull; Samples: <b>N = 20</b> &bull; Run Tag: <code>RUN_2026-12-02_11-58-05</code>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Mean (&mu;)</div><div class="kpi-val">25.247 &mu;A</div></div>
+      <div class="kpi"><div class="kpi-label">Std Dev (&sigma;)</div><div class="kpi-val">0.719 &mu;A (2.85%)</div></div>
+      <div class="kpi"><div class="kpi-label">&minus;3&sigma; / +3&sigma; Spread</div><div class="kpi-val">23.09 – 27.40 &mu;A</div></div>
+      <div class="kpi"><div class="kpi-label">Observed Min / Max</div><div class="kpi-val">24.10 – 26.35 &mu;A</div></div>
+      <div class="kpi"><div class="kpi-label">Process Capability (C<sub>pk</sub>)</div><div class="kpi-val">0.58</div></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-box">
+        <canvas id="gaussianChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <canvas id="scatterChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0; font-size:16px; font-weight:600;">Statistical Summary Table</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Mean (&mu;)</th>
+          <th>Std Dev (&sigma;)</th>
+          <th>Relative &sigma;/&mu;</th>
+          <th>&minus;3&sigma; to +3&sigma;</th>
+          <th>Min / Max</th>
+          <th>Spec Limits (C<sub>pk</sub>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Output Current (I<sub>out</sub>)</b></td>
+          <td>25.247 &mu;A</td>
+          <td>0.719 &mu;A</td>
+          <td>2.85%</td>
+          <td>23.089 &mu;A to 27.405 &mu;A</td>
+          <td>24.101 &mu;A / 26.351 &mu;A</td>
+          <td>[23.5, 26.5] &mu;A (C<sub>pk</sub> = 0.58)</td>
+        </tr>
+        <tr>
+          <td><b>Gain Error (%)</b></td>
+          <td>0.99%</td>
+          <td>2.88%</td>
+          <td>&mdash;</td>
+          <td>-7.64% to 9.62%</td>
+          <td>-3.60% / 5.40%</td>
+          <td>[&minus;5.0%, +5.0%]</td>
+        </tr>
+        <tr>
+          <td><b>Output Impedance (Z<sub>out</sub>)</b></td>
+          <td>406.2 k&Omega;</td>
+          <td>7.7 k&Omega;</td>
+          <td>1.90%</td>
+          <td>&mdash;</td>
+          <td>394.6 k&Omega; / 418.9 k&Omega;</td>
+          <td>&ge; 250.0 k&Omega;</td>
+        </tr>
+        <tr>
+          <td><b>Input Impedance (Z<sub>in</sub>)</b></td>
+          <td>4.62 k&Omega;</td>
+          <td>0.00 k&Omega;</td>
+          <td>0.08%</td>
+          <td>&mdash;</td>
+          <td>4.62 k&Omega; / 4.63 k&Omega;</td>
+          <td>&le; 10.0 k&Omega;</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+<script>
+  const binLabels = ["24.24", "24.52", "24.80", "25.09", "25.37", "25.65", "25.93", "26.21"];
+  const histCounts = [3, 1, 6, 0, 2, 1, 4, 3];
+  const gaussianCurve = [1.17, 1.88, 2.58, 3.04, 3.08, 2.67, 1.99, 1.27];
+  const scatterData = [{"x": 1, "y": 25.8484}, {"x": 2, "y": 24.8645}, {"x": 3, "y": 26.0992}, {"x": 4, "y": 25.2792}, {"x": 5, "y": 25.4785}, {"x": 6, "y": 24.649}, {"x": 7, "y": 24.8428}, {"x": 8, "y": 26.0485}, {"x": 9, "y": 24.7383}, {"x": 10, "y": 24.7925}, {"x": 11, "y": 24.1012}, {"x": 12, "y": 24.2967}, {"x": 13, "y": 24.7319}, {"x": 14, "y": 25.8874}, {"x": 15, "y": 25.6813}, {"x": 16, "y": 26.2663}, {"x": 17, "y": 24.2596}, {"x": 18, "y": 25.898}, {"x": 19, "y": 24.8281}, {"x": 20, "y": 26.351}];
+  const meanVal = 25.2471;
+  const plus3s = 27.4049;
+  const minus3s = 23.0893;
+
+  // Excel-style Combo Chart: Column Histogram + Smooth Gaussian Curve
+  new Chart(document.getElementById('gaussianChart'), {
+    data: {
+      labels: binLabels,
+      datasets: [
+        {
+          type: 'line',
+          label: 'Gaussian Fit (μ=25.25 μA, σ=0.72 μA)',
+          data: gaussianCurve,
+          borderColor: '#d83b01',
+          backgroundColor: '#d83b01',
+          borderWidth: 2.5,
+          tension: 0.42,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          order: 1
+        },
+        {
+          type: 'bar',
+          label: 'Sample Count (N=20)',
+          data: histCounts,
+          backgroundColor: 'rgba(15, 108, 189, 0.72)',
+          borderColor: '#0f6cbd',
+          borderWidth: 1,
+          barPercentage: 0.92,
+          categoryPercentage: 0.95,
+          order: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        title: {
+          display: true,
+          text: 'Output Current Histogram & Gaussian Distribution',
+          font: { size: 14, weight: '600' },
+          color: '#242424'
+        },
+        legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 12 } } },
+        tooltip: {
+          callbacks: {
+            title: (items) => `Bin Center: ${items[0].label} μA`
+          }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: 'Output Current Iout (μA)', font: { size: 12, weight: '600' } },
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: 'Frequency (Samples)', font: { size: 12, weight: '600' } },
+          grid: { color: '#edebe9' }
+        }
+      }
+    }
+  });
+
+  // Excel-style XY Scatter Chart with Mean & +/- 3-Sigma Lines
+  new Chart(document.getElementById('scatterChart'), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'MC Sample Iout (μA)',
+          data: scatterData,
+          backgroundColor: '#0f6cbd',
+          borderColor: '#0f6cbd',
+          pointRadius: 3.5,
+          pointHoverRadius: 6
+        },
+        {
+          type: 'line',
+          label: 'Mean (25.25 μA)',
+          data: [{x: 1, y: meanVal}, {x: 20, y: meanVal}],
+          borderColor: '#107c41',
+          borderWidth: 2,
+          pointRadius: 0
+        },
+        {
+          type: 'line',
+          label: '+3σ (27.40 μA)',
+          data: [{x: 1, y: plus3s}, {x: 20, y: plus3s}],
+          borderColor: '#d83b01',
+          borderDash: [6, 4],
+          borderWidth: 1.6,
+          pointRadius: 0
+        },
+        {
+          type: 'line',
+          label: '-3σ (23.09 μA)',
+          data: [{x: 1, y: minus3s}, {x: 20, y: minus3s}],
+          borderColor: '#d83b01',
+          borderDash: [6, 4],
+          borderWidth: 1.6,
+          pointRadius: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        title: {
+          display: true,
+          text: 'Iteration-by-Iteration Output Current Spread',
+          font: { size: 14, weight: '600' },
+          color: '#242424'
+        },
+        legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 12 } } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `${ctx.dataset.label}: Run #${ctx.parsed.x} → ${ctx.parsed.y} μA`
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          min: 1,
+          max: 20,
+          title: { display: true, text: 'Monte Carlo Iteration (#)', font: { size: 12, weight: '600' } },
+          grid: { color: '#edebe9' }
+        },
+        y: {
+          title: { display: true, text: 'Output Current Iout (μA)', font: { size: 12, weight: '600' } },
+          grid: { color: '#edebe9' }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>

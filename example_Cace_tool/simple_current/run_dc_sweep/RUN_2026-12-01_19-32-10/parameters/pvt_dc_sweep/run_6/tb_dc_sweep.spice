@@ -1,0 +1,45 @@
+** sch_path: /foss/designs/experiments/current_mirror/simple_current/run_dc_sweep/RUN_2026-12-01_19-32-10/parameters/pvt_dc_sweep/run_6/tb_dc_sweep.sch
+**.subckt tb_dc_sweep
+I0 gnd_a in_I 2.4999999999999998e-05
+V1 Vout gnd_a 0.9
+V2 gnd_a 0 0
+x1 in_I Vout gnd_a simple_current_mirror
+**** begin user architecture code
+
+
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 125
+
+.control
+  * Sweep V1 (connected to Vout) from 0 V to 1.8 V in 10 mV steps
+  dc V1 0 1.8 0.01
+
+  * Output quantities in raw SI units (V, A, Ohm)
+  let vout_swp = v(Vout)
+  let iout_swp = -i(V1)
+  let zout_swp = 1 / deriv(-i(V1))
+
+  set wr_singlescale
+  write tb_dc_sweep_6.raw all
+  wrdata tb_dc_sweep_6.data vout_swp iout_swp zout_swp
+  quit
+.endc
+
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  /foss/designs/experiments/current_mirror/simple_current/schem/simple_current_mirror.sym # of pins=3
+** sym_path: /foss/designs/experiments/current_mirror/simple_current/schem/simple_current_mirror.sym
+** sch_path: /foss/designs/experiments/current_mirror/simple_current/schem/simple_current_mirror.sch
+.subckt simple_current_mirror Iin Vout gnd_a
+*.iopin Iin
+*.iopin Vout
+*.iopin gnd_a
+XM1 Iin Iin gnd_a gnd_a sky130_fd_pr__nfet_01v8_lvt L=1 W=0.47 nf=1 ad=0.1363 as=0.1363 pd=1.52 ps=1.52 nrd=0.617021276595745
++ nrs=0.617021276595745 sa=0 sb=0 sd=0 mult=10 m=10
+XM3 Vout Iin gnd_a gnd_a sky130_fd_pr__nfet_01v8_lvt L=1 W=0.47 nf=1 ad=0.1363 as=0.1363 pd=1.52 ps=1.52 nrd=0.617021276595745
++ nrs=0.617021276595745 sa=0 sb=0 sd=0 mult=10 m=10
+.ends
+
+.end

@@ -1,0 +1,67 @@
+** sch_path: /foss/designs/experiments/current_mirror/simple_current/cace/runs/RUN_2026-12-01_19-15-03/parameters/pvt_op_char/run_08/tb_op_dc.sch
+**.subckt tb_op_dc
+I0 gnd_a in_I 2.4999999999999998e-05
+V1 Vout gnd_a 0.945
+V2 gnd_a 0 0
+x1 in_I Vout gnd_a simple_current_mirror
+**** begin user architecture code
+
+
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice ff
+.temp -40
+
+.control
+  * 1. Nominal Operating Point (creates 1-point plot 'op1')
+  op
+  let iout_nom = -i(V1)
+  let gerr_nom = ((iout_nom - 2.4999999999999998e-05) / 2.4999999999999998e-05)
+  set iout_s = $&iout_nom
+  set gerr_s = $&gerr_nom
+
+  * 2. Small-signal Zin via tiny 0.1uA DC sweep on I0 (creates plot 'dc1')
+  let i_start = 2.4999999999999998e-05 - 0.05e-6
+  let i_stop  = 2.4999999999999998e-05 + 0.05e-6
+  dc I0 $&i_start $&i_stop 0.1e-6
+  let v_in_swp = v(in_I)
+  let zin_val  = (v_in_swp[1] - v_in_swp[0]) / 0.1e-6
+  set zin_s = $&zin_val
+
+  * 3. Small-signal Zout via tiny 2mV DC sweep on V1 (creates plot 'dc2')
+  let v_start = 0.945 - 0.001
+  let v_stop  = 0.945 + 0.001
+  dc V1 $&v_start $&v_stop 0.002
+  let i_swp = -i(V1)
+  let zout_val = 0.002 / (i_swp[1] - i_swp[0])
+  set zout_s = $&zout_val
+
+  * 4. Switch back to 1-point plot 'op1' so wrdata writes 1 scalar value per variable
+  setplot op1
+  let iout = $iout_s
+  let gain_err = $gerr_s
+  let zout = $zout_s
+  let zin = $zin_s
+
+  set wr_singlescale
+  write tb_op_dc_8.raw all
+  wrdata tb_op_dc_8.data iout gain_err zout zin
+  quit
+.endc
+
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  /foss/designs/experiments/current_mirror/simple_current/schem/simple_current_mirror.sym # of pins=3
+** sym_path: /foss/designs/experiments/current_mirror/simple_current/schem/simple_current_mirror.sym
+** sch_path: /foss/designs/experiments/current_mirror/simple_current/schem/simple_current_mirror.sch
+.subckt simple_current_mirror Iin Vout gnd_a
+*.iopin Iin
+*.iopin Vout
+*.iopin gnd_a
+XM1 Iin Iin gnd_a gnd_a sky130_fd_pr__nfet_01v8_lvt L=1 W=0.47 nf=1 ad=0.1363 as=0.1363 pd=1.52 ps=1.52 nrd=0.617021276595745
++ nrs=0.617021276595745 sa=0 sb=0 sd=0 mult=10 m=10
+XM3 Vout Iin gnd_a gnd_a sky130_fd_pr__nfet_01v8_lvt L=1 W=0.47 nf=1 ad=0.1363 as=0.1363 pd=1.52 ps=1.52 nrd=0.617021276595745
++ nrs=0.617021276595745 sa=0 sb=0 sd=0 mult=10 m=10
+.ends
+
+.end
