@@ -8,12 +8,12 @@ Automated schematic-level characterization of a **25 µA Simple 2-Transistor NMO
 
 * **Topology:** Simple 2-Transistor NMOS Current Mirror ($I_{\text{ref}} = 25\ \mu\text{A}$, $V_{\text{ov}} \approx 200\ \text{mV}$)
 * **PDK & Environment:** SkyWater 130nm (`sky130A`) running inside `iic-osic-tools` (Ubuntu / Docker / WSL2)
-* **Test Conditions:** $V_{\text{DD}} = 1.8\ \text{V}$, nominal $V_{\text{out}} = 0.9\ \text{V}$, nominal temperature $27\ ^\circ\text{C}$
+* **Nominal Operating Conditions:** $V_{\text{DD}} = 1.8\ \text{V}$, $V_{\text{out}} = 0.9\ \text{V}$, temperature $= 27\ ^\circ\text{C}$
 
 | Parameter | Symbol | Target / Spec Limits | Characterization Method |
 | :--- | :--- | :--- | :--- |
 | **Output Current** | $I_{\text{out}}$ | $23.5\ \mu\text{A}$ to $26.5\ \mu\text{A}$ (Typ: $25.0\ \mu\text{A}$) | `.op` PVT corners & Monte Carlo (`tt_mm`) |
-| **Current Mirror Gain Error** | $\text{gain\_err}$ | $-5.0\%$ to $+5.0\%$ (Typ: $0.0\%$) | Relative deviation from $I_{\text{ref}}$ |
+| **Current Mirror Gain Error** | `gain_err` | $-5.0\%$ to $+5.0\%$ (Typ: $0.0\%$) | Relative deviation from $I_{\text{ref}}$ |
 | **Output Impedance** | $Z_{\text{out}}$ | $\ge 250.0\ \text{k}\Omega$ (Typ: $390.0\ \text{k}\Omega$) | Small-signal $1 / g_{ds}$ at $V_{\text{out}} = 0.9\ \text{V}$ |
 | **Input Impedance** | $Z_{\text{in}}$ | $\le 10.0\ \text{k}\Omega$ | Small-signal $1 / (g_m + g_{ds})$ |
 | **Minimum Compliance Voltage** | $V_{\text{out,min}}$ | $\le 0.3\ \text{V}$ | DC sweep of $V_{\text{out}}$ |
